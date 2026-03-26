@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casadonna — Dining Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg:        #0d0b08;
+      --surface:   #161210;
+      --card:      #1c1713;
+      --border:    #2a2218;
+      --gold:      #c9a96e;
+      --gold-dim:  #8a6e3e;
+      --cream:     #f5f0e8;
+      --muted:     #7a6e5e;
+      --user-bg:   #c9a96e;
+      --user-text: #0d0b08;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    /* ── Layout ── */
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    header {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: relative;
+    }
+
+    .header-ornament {
+      display: block;
+      color: var(--gold);
+      font-size: 18px;
+      letter-spacing: 6px;
+      margin-bottom: 6px;
+      opacity: 0.7;
+    }
+
+    header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(28px, 6vw, 42px);
+      font-weight: 300;
+      letter-spacing: 8px;
+      color: var(--cream);
+      text-transform: uppercase;
+    }
+
+    header p {
+      margin-top: 6px;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      font-weight: 400;
+    }
+
+    .gold-line {
+      width: 48px;
+      height: 1px;
+      background: var(--gold);
+      margin: 14px auto 0;
+      opacity: 0.5;
+    }
+
+    /* ── Chat area ── */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .chat-area::-webkit-scrollbar { width: 4px; }
+    .chat-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ── Welcome message ── */
+    .welcome {
+      text-align: center;
+      padding: 20px 8px 8px;
+    }
+
+    .welcome h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 420px;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
+
+    /* ── Suggestion chips ── */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      padding: 4px 0 8px;
+    }
+
+    .chip {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'Lato', sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      padding: 7px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .chip:hover {
+      border-color: var(--gold-dim);
+      color: var(--gold);
+    }
+
+    /* ── Messages ── */
+    .message {
+      display: flex;
+      max-width: 88%;
+      animation: fadeUp 0.25s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user {
+      align-self: flex-end;
+    }
+
+    .message.bot {
+      align-self: flex-start;
+    }
+
+    .bubble {
+      padding: 13px 18px;
+      border-radius: 16px;
+      font-size: 14.5px;
+      line-height: 1.75;
+    }
+
+    .message.user .bubble {
+      background: var(--user-bg);
+      color: var(--user-text);
+      border-bottom-right-radius: 4px;
+      font-weight: 400;
+    }
+
+    .message.bot .bubble {
+      background: var(--card);
+      color: var(--cream);
+      border-left: 2px solid var(--gold);
+      border-bottom-left-radius: 4px;
+      font-family: 'Lato', sans-serif;
+    }
+
+    /* ── Typing indicator ── */
+    .typing-indicator {
+      align-self: flex-start;
+      display: none;
+      padding: 14px 20px;
+      background: var(--card);
+      border-left: 2px solid var(--gold);
+      border-radius: 16px;
+      border-bottom-left-radius: 4px;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .typing-indicator.visible {
+      display: flex;
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      opacity: 0.4;
+      animation: pulse 1.2s infinite;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes pulse {
+      0%, 80%, 100% { opacity: 0.4; transform: scale(1); }
+      40%           { opacity: 1;   transform: scale(1.15); }
+    }
+
+    /* ── Input area ── */
+    .input-area {
+      flex-shrink: 0;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 20px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      transition: border-color 0.2s;
+    }
+
+    .input-row:focus-within {
+      border-color: var(--gold-dim);
+    }
+
+    textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--cream);
+      font-family: 'Lato', sans-serif;
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.6;
+      resize: none;
+      max-height: 120px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    textarea::placeholder { color: var(--muted); }
+    textarea::-webkit-scrollbar { display: none; }
+
+    .send-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--gold-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      transition: color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover:not(:disabled) { color: var(--gold); }
+    .send-btn:disabled { color: var(--border); cursor: not-allowed; }
+
+    .send-btn svg { width: 20px; height: 20px; }
+
+    .input-footer {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <span class="header-ornament">✦</span>
+      <h1>Casadonna</h1>
+      <p>Your personal dining guide</p>
+      <div class="gold-line"></div>
+    </header>
+
+    <div class="chat-area" id="chatArea">
+      <div class="welcome">
+        <h2>Buonasera. How may I assist you?</h2>
+        <p>Ask me about ingredients, allergens, or anything on our menu. I am here to make sure every guest dines with confidence.</p>
+      </div>
+
+      <div class="chips">
+        <button class="chip" onclick="sendChip(this)">Does the Spaghetti have gluten?</button>
+        <button class="chip" onclick="sendChip(this)">Is the Chicken Parm egg-free?</button>
+        <button class="chip" onclick="sendChip(this)">What's safe for dairy allergies?</button>
+        <button class="chip" onclick="sendChip(this)">Does anything have nuts?</button>
+      </div>
+
+      <div class="typing-indicator" id="typingIndicator">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-row">
+        <textarea
+          id="userInput"
+          rows="1"
+          placeholder="Ask about ingredients or allergens…"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="Send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+      <p class="input-footer">For severe allergies, please also speak with your server.</p>
+    </div>
+  </div>
+
+  <script>
+    const chatArea = document.getElementById('chatArea');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const typingIndicator = document.getElementById('typingIndicator');
+
+    let messages = [];
+
+    userInput.addEventListener('input', () => {
+      userInput.style.height = 'auto';
+      userInput.style.height = Math.min(userInput.scrollHeight, 120) + 'px';
+    });
+
+    userInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    function sendChip(btn) {
+      userInput.value = btn.textContent;
+      sendMessage();
+    }
+
+    function addMessage(role, text) {
+      const wrapper = document.createElement('div');
+      wrapper.className = `message ${role}`;
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = text;
+      wrapper.appendChild(bubble);
+      chatArea.insertBefore(wrapper, typingIndicator);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const text = userInput.value.trim();
+      if (!text || sendBtn.disabled) return;
+
+      userInput.value = '';
+      userInput.style.height = 'auto';
+      sendBtn.disabled = true;
+
+      // Hide chips after first message
+      const chips = document.querySelector('.chips');
+      if (chips) chips.style.display = 'none';
+
+      addMessage('user', text);
+      messages.push({ role: 'user', content: text });
+
+      typingIndicator.classList.add('visible');
+      chatArea.scrollTop = chatArea.scrollHeight;
+
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages }),
+        });
+
+        const data = await res.json();
+        const reply = data.reply || 'I apologize, something went wrong. Please try again.';
+        messages.push({ role: 'assistant', content: reply });
+        addMessage('bot', reply);
+      } catch {
+        addMessage('bot', 'I apologize — there seems to be a connection issue. Please try again in a moment.');
+      } finally {
+        typingIndicator.classList.remove('visible');
+        sendBtn.disabled = false;
+        userInput.focus();
+      }
+    }
+  </script>
+</body>
+</html>
